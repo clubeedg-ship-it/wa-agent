@@ -1,0 +1,8 @@
+node_modules
+npm-debug.log
+.env
+.env.waha
+data
+waha-sessions
+.git
+.DS_Store
