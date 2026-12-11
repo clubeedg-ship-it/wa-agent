@@ -12,7 +12,7 @@ async function refresh() {
     qr.hidden = true
     if (session.status === 'WORKING') {
       status.textContent = 'WhatsApp is connected. You can close this page.'
-    } else if (session.status === 'SCAN_QR') {
+    } else if (session.status === 'SCAN_QR_CODE' || session.status === 'SCAN_QR') {
       const result = await fetch('/api/qr')
       const body = await result.json()
       if (!result.ok) throw new Error(body.error || 'QR code unavailable. Retrying…')
