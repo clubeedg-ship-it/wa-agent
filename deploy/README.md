@@ -1,5 +1,32 @@
 # One-command VPS deployment
 
+## Conversation and abuse controls
+
+Users can write `consultoria` or `agendar` to start/resume qualification,
+`pergunta: ...` to ask a question without advancing qualification, `humano`
+for a saved human request, `parar`/`sair` to pause, `retomar` to resume, and
+`resetar` to clear qualification and resume. Reset does not erase chat history,
+rate limits, or the one-hour human-notification cooldown. Humans can review
+requests in the dashboard even when external notifications are disabled.
+
+Qualification uses explicit sales choices and yes/no eligibility answers.
+These are client declarations, not verification of the client's claims.
+Booking links require HTTPS and an exact host in `BOOKING_ALLOWED_HOSTS`.
+Notifications require HTTPS and an exact host in `OWNER_NOTIFY_ALLOWED_HOSTS`.
+Do not allow hosts that redirect or proxy to arbitrary destinations.
+
+Default limits are 10 messages/minute, 100/hour and 100 model requests/day per
+number (including tool rounds). Counters reset on process restart; run one
+agent instance. Queue capacity is 50 plus 6 active jobs; batches contain at
+most 10 messages/4,000 characters, with 2,000 characters per input. Excess
+traffic is suppressed to avoid reply amplification. Conversations are capped
+at 10,000. Leads and events rotate at approximately 2 MiB to one backup each.
+Review/export those backups before they are replaced. Data remains plaintext;
+keep the host and backups private. Use `chmod 600 .env` on the host.
+
+Run `npm test` and `npm run check` before deploying. Tests use temporary data
+and mocked outbound requests; they do not contact WhatsApp or an AI provider.
+
 On a fresh Ubuntu or Debian VPS, run:
 
 ```bash
