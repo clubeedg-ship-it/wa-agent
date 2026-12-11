@@ -31,7 +31,7 @@ Booking links require HTTPS and an exact host in `BOOKING_ALLOWED_HOSTS`.
 Notifications require HTTPS and an exact host in `OWNER_NOTIFY_ALLOWED_HOSTS`.
 Do not allow hosts that redirect or proxy to arbitrary destinations.
 
-Default limits are 10 messages/minute, 100/hour and 100 model requests/day per
+Default limits are 20 messages/minute, 200/hour and 100 model requests/day per
 number (including tool rounds). Counters reset on process restart; run one
 agent instance. Queue capacity is 50 plus 6 active jobs; batches contain at
 most 10 messages/4,000 characters, with 2,000 characters per input. Excess

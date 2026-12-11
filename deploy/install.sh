@@ -148,6 +148,7 @@ bash deploy/setup-waha.sh
 PORT="$(grep '^WAHA_DASHBOARD_PORT=' .env | cut -d= -f2-)"
 echo
 echo "Deployment complete. Dashboard port: ${PORT}"
-echo "SSH tunnel: ssh -N -T -o ExitOnForwardFailure=yes -o ForwardAgent=no -L 127.0.0.1:${PORT}:127.0.0.1:${PORT} user@your-vps"
-echo "Then open: http://127.0.0.1:${PORT}/dashboard"
+echo "SSH tunnel: ssh -N -T -o ExitOnForwardFailure=yes -o ForwardAgent=no -L 127.0.0.1:${PORT}:127.0.0.1:${PORT} -L 127.0.0.1:8080:127.0.0.1:8080 user@your-vps"
+echo "WAHA QR:  http://127.0.0.1:${PORT}/dashboard"
+echo "Agent:    http://127.0.0.1:8080 (user admin; password in ${INSTALL_DIR}/.env DASHBOARD_PASSWORD)"
 echo 'Future updates: sudo wa-agent update'
