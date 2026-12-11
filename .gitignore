@@ -4,3 +4,4 @@ waha-sessions/
 .env
 .env.waha
 .update.lock
+.second-number

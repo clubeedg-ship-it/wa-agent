@@ -19,7 +19,7 @@ services:
   waha:
     image: ${WAHA_IMAGE:-devlikeapro/waha}
     restart: unless-stopped
-    environment:
+    environment: &waha-environment
       WAHA_API_KEY: ${WAHA_API_KEY}
       WAHA_API_KEY_PLAIN: ${WAHA_API_KEY_PLAIN}
       WAHA_DASHBOARD_USERNAME: ${WAHA_DASHBOARD_USERNAME}
@@ -31,6 +31,35 @@ services:
     volumes:
       - waha-sessions:/app/.sessions
 
+  agent2:
+    profiles: [second-number]
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      PORT: "8080"
+      DATA_DIR: /app/data
+      EVENT_FILE: /app/config/event.md
+      WAHA_BASE_URL: http://waha2:3000
+      WAHA_SESSION: default
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - agent2-data:/app/data
+    depends_on:
+      - waha2
+
+  waha2:
+    profiles: [second-number]
+    image: ${WAHA_IMAGE:-devlikeapro/waha}
+    restart: unless-stopped
+    environment: *waha-environment
+    volumes:
+      - waha2-sessions:/app/.sessions
+
 volumes:
   agent-data:
   waha-sessions:
+  agent2-data:
+  waha2-sessions:

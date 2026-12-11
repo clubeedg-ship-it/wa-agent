@@ -2,8 +2,8 @@
 set -euo pipefail
 
 case "${1:-update}" in
-  update|status|credentials) ;;
-  *) echo 'Usage: wa-agent {update|status|credentials}' >&2; exit 2 ;;
+  update|status|credentials|add-number) ;;
+  *) echo 'Usage: wa-agent {update|status|credentials|add-number}' >&2; exit 2 ;;
 esac
 
 if [ "$(id -u)" -ne 0 ]; then
@@ -13,7 +13,7 @@ fi
 
 cd "${WA_AGENT_DIR:-/opt/wa-agent}"
 case "${1:-update}" in
-  status) docker compose ps; exit ;;
+  status) docker compose --profile second-number ps; exit ;;
   credentials)
     docker compose exec -T agent node --input-type=module -e '
       console.log("Agent dashboard: http://127.0.0.1:8080");
@@ -21,18 +21,35 @@ case "${1:-update}" in
       console.log("Password:", process.env.DASHBOARD_PASSWORD || "NOT CONFIGURED");
       console.log("Pair WhatsApp: http://127.0.0.1:8080/connect.html");
     '
+    if [ -f .second-number ]; then
+      echo 'Second number: http://127.0.0.1:8081/connect.html (same dashboard login)'
+    fi
     exit ;;
 esac
 exec 9>.update.lock
 flock -n 9 || { echo 'An update is already running.' >&2; exit 1; }
+
+if [ "${1:-update}" = add-number ]; then
+  docker compose --profile second-number up -d --build --wait --wait-timeout 180 agent2
+  # Retain this marker even if pairing setup fails, so later updates include agent2.
+  touch .second-number
+  docker compose exec -T agent2 node --input-type=module < deploy/setup-second-number.mjs
+  echo 'Forward laptop port 8081 to VPS 127.0.0.1:8081, then open http://127.0.0.1:8081/connect.html'
+  exit
+fi
 
 echo 'Downloading the latest version...'
 git pull --ff-only origin main
 install -m 755 deploy/wa-agent /usr/local/bin/wa-agent
 
 echo 'Building the update while the current agent keeps running...'
-docker compose build agent
+agents=(agent)
+if [ -f .second-number ]; then
+  export COMPOSE_PROFILES=second-number
+  agents+=(agent2)
+fi
+docker compose build "${agents[@]}"
 
 echo 'Switching to the new agent (brief restart)...'
-docker compose up -d --no-deps --wait --wait-timeout 90 agent
+docker compose up -d --no-deps --wait --wait-timeout 90 "${agents[@]}"
 echo 'Updated successfully. WhatsApp session and saved data preserved.'
