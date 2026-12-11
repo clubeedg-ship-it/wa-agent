@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_URL=""
+REPO_URL="https://github.com/clubeedg-ship-it/wa-agent.git"
 INSTALL_DIR="/opt/wa-agent"
+umask 077
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -31,11 +32,24 @@ if [ -z "${REPO_URL}" ]; then
   exit 2
 fi
 
-if ! command -v docker >/dev/null 2>&1 || ! docker compose version >/dev/null 2>&1; then
-  echo "Docker Engine and the Docker Compose plugin are required on this VPS." >&2
-  echo "Install Docker first, then rerun this command." >&2
-  exit 1
+if command -v apt-get >/dev/null 2>&1; then
+  apt-get update
+  DEBIAN_FRONTEND=noninteractive apt-get install -y ca-certificates curl git openssl
 fi
+
+if ! command -v docker >/dev/null 2>&1; then
+  . /etc/os-release
+  case "${ID}" in ubuntu|debian) ;; *) echo 'Automatic Docker installation supports Ubuntu and Debian.' >&2; exit 1 ;; esac
+  install -m 0755 -d /etc/apt/keyrings
+  curl -fsSL "https://download.docker.com/linux/${ID}/gpg" -o /etc/apt/keyrings/docker.asc
+  chmod a+r /etc/apt/keyrings/docker.asc
+  printf 'deb [arch=%s signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/%s %s stable\n' "$(dpkg --print-architecture)" "${ID}" "${UBUNTU_CODENAME:-${VERSION_CODENAME}}" > /etc/apt/sources.list.d/docker.list
+  apt-get update
+  DEBIAN_FRONTEND=noninteractive apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+fi
+docker compose version >/dev/null
+systemctl enable --now docker
+docker info >/dev/null
 
 if [ -e "${INSTALL_DIR}/.git" ]; then
   git -C "${INSTALL_DIR}" pull --ff-only
@@ -82,6 +96,11 @@ if [ ! -f .env ]; then
   read_tty BOOKING_LINK 'Calendly link (optional)'
   read_tty OWNER_NAME 'Owner name' 'Adevaldo Alves'
 
+  for value in "$LLM_API_KEY" "$BOOKING_LINK" "$OWNER_NAME"; do
+    case "$value" in *"'"*|*$'\n'*|*$'\r'*) echo 'Settings must be single-line values without apostrophes.' >&2; exit 1 ;; esac
+  done
+  if [ -z "$LLM_API_KEY" ]; then echo 'The LLM API key is required.' >&2; exit 1; fi
+
   WAHA_API_KEY="${WAHA_API_KEY:-$(random_hex)}"
   WAHA_API_KEY_PLAIN="${WAHA_API_KEY_PLAIN:-${WAHA_API_KEY}}"
   WAHA_DASHBOARD_PASSWORD="${WAHA_DASHBOARD_PASSWORD:-$(random_hex)}"
@@ -90,7 +109,7 @@ if [ ! -f .env ]; then
   WAHA_DASHBOARD_PORT="${WAHA_DASHBOARD_PORT:-$(random_port)}"
 
   cat > .env <<EOF
-LLM_API_KEY=${LLM_API_KEY}
+LLM_API_KEY='${LLM_API_KEY}'
 LLM_BASE_URL=https://openrouter.ai/api/v1
 LLM_MODEL=google/gemini-2.5-flash
 PORT=8080
@@ -109,10 +128,10 @@ ALLOW_UNSIGNED_WEBHOOKS=false
 WAHA_DASHBOARD_URL=http://127.0.0.1:${WAHA_DASHBOARD_PORT}/dashboard
 DASHBOARD_USER=admin
 DASHBOARD_PASSWORD=${DASHBOARD_PASSWORD}
-OWNER_NAME="${OWNER_NAME}"
+OWNER_NAME='${OWNER_NAME}'
 TIMEZONE=America/Sao_Paulo
 EVENT_FILE=/app/config/event.md
-BOOKING_LINK=${BOOKING_LINK}
+BOOKING_LINK='${BOOKING_LINK}'
 OWNER_NOTIFY_URL=
 DEBOUNCE_MS=2500
 MAX_WAIT_MS=12000

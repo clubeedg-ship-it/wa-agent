@@ -1,12 +1,12 @@
 # One-command VPS deployment
 
-Once this repository is public, the full installer command is:
+On a fresh Ubuntu or Debian VPS, run:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/OWNER/REPO/main/deploy/install.sh | sudo bash -s -- --repo https://github.com/OWNER/REPO.git
+curl -fsSL https://raw.githubusercontent.com/clubeedg-ship-it/wa-agent/main/deploy/install.sh | sudo bash
 ```
 
-The installer requires Docker Engine and Docker Compose on the VPS. It prompts for the LLM key and business settings, generates the WAHA/dashboard secrets, builds the containers, starts the WAHA session, and prints the private SSH tunnel command.
+The installer installs Docker and Compose, prompts for the LLM key and business settings, generates the WAHA/dashboard secrets, builds the containers, starts the WAHA session, and prints the private SSH tunnel command. When logged in as root, replace `sudo bash` with `bash`.
 
 From the project directory on the VPS:
 
