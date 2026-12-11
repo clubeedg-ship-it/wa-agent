@@ -11,6 +11,8 @@ test('message limits, duplicate suppression, expiry and capacity', () => {
   assert.equal(guard.accept('b', 'hello', 4), false)
   assert.equal(guard.accept('a', 'third', 60001), true)
   assert.equal(guard.accept('b', 'hello', 86460002), true)
+  assert.equal(guard.accept('b', 'hello', 86460003), false)
+  assert.equal(guard.accept('b', 'hello', 86460004, { allowDuplicate: true }), true)
 })
 
 test('each model round consumes a daily allowance', () => {
