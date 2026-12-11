@@ -6,6 +6,8 @@
     "node": ">=20"
   },
   "scripts": {
+    "local": "node local.js",
+    "local:install": "playwright install chromium",
     "test": "node --test",
     "start": "node index.js",
     "check": "node --check index.js && node --check lib/agent.js && node --check lib/bot.js && node --check lib/booking.js && node --check lib/controls.js && node --check lib/store.js && node --check lib/tools.js && node --check lib/waha.js && node --check public/app.js"
@@ -13,5 +15,6 @@
   "dependencies": {
     "dotenv": "^16.4.7",
     "pino": "^9.6.0"
-  }
+  },
+  "optionalDependencies": { "playwright": "1.66.0" }
 }

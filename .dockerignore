@@ -2,6 +2,9 @@ node_modules
 npm-debug.log
 .env
 .env.waha
+.env.local
+local-data
+browser-profile
 data
 waha-sessions
 .git

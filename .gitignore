@@ -5,3 +5,6 @@ waha-sessions/
 .env.waha
 .update.lock
 .second-number
+.env.local
+local-data/
+browser-profile/
