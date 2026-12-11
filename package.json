@@ -1,0 +1,16 @@
+{
+  "name": "wa-agent",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "check": "node --check index.js && node --check lib/agent.js && node --check lib/bot.js && node --check lib/booking.js && node --check lib/store.js && node --check lib/tools.js && node --check lib/waha.js && node --check public/app.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "pino": "^9.6.0"
+  }
+}

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>WA Agent · Painel</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div class="brand-copy">
+          <h1>WA Agent</h1>
+          <p id="ownerLine">Painel de atendimento</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div id="statusPill" class="pill idle">
+          <span class="pill-dot" aria-hidden="true"></span>
+          <span id="statusText">Carregando</span>
+        </div>
+        <a id="wahaLink" class="button ghost hidden" target="_blank" rel="noreferrer">Abrir WAHA</a>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Seções do painel">
+      <button class="tab-button active" data-tab="overview" type="button">Visão geral</button>
+      <button class="tab-button" data-tab="chats" type="button">Conversas <span class="tab-count" id="tabChatCount">0</span></button>
+      <button class="tab-button" data-tab="leads" type="button">Leads <span class="tab-count" id="tabLeadCount">0</span></button>
+      <button class="tab-button" data-tab="events" type="button">Eventos</button>
+    </nav>
+
+    <main class="main">
+      <section class="tab-panel active" id="panel-overview">
+        <div class="stats-grid">
+          <article class="stat">
+            <span class="stat-label">Conversas</span>
+            <strong class="stat-value" id="statConversations">0</strong>
+            <span class="stat-hint">contatos atendidos</span>
+          </article>
+          <article class="stat">
+            <span class="stat-label">Recebidas</span>
+            <strong class="stat-value" id="statReceived">0</strong>
+            <span class="stat-hint">mensagens do WhatsApp</span>
+          </article>
+          <article class="stat">
+            <span class="stat-label">Respostas</span>
+            <strong class="stat-value" id="statSent">0</strong>
+            <span class="stat-hint">enviadas pelo bot</span>
+          </article>
+          <article class="stat">
+            <span class="stat-label">Links Calendly</span>
+            <strong class="stat-value" id="statLinks">0</strong>
+            <span class="stat-hint">leads qualificados</span>
+          </article>
+          <article class="stat">
+            <span class="stat-label">Análise humana</span>
+            <strong class="stat-value" id="statHumans">0</strong>
+            <span class="stat-hint">casos encaminhados</span>
+          </article>
+          <article class="stat">
+            <span class="stat-label">Erros</span>
+            <strong class="stat-value" id="statErrors">0</strong>
+            <span class="stat-hint">falhas registradas</span>
+          </article>
+        </div>
+
+        <div class="grid-two">
+          <section class="panel">
+            <header class="panel-head">
+              <div>
+                <h2>Funil de qualificação</h2>
+                <p>Perfis identificados nas conversas</p>
+              </div>
+            </header>
+            <div class="funnel" id="funnel"></div>
+          </section>
+          <section class="panel">
+            <header class="panel-head">
+              <div>
+                <h2>Status do bot</h2>
+                <p>Configuração ativa neste ambiente</p>
+              </div>
+            </header>
+            <dl class="facts" id="botFacts"></dl>
+          </section>
+        </div>
+
+        <section class="panel">
+          <header class="panel-head">
+            <div>
+              <h2>Atividade recente</h2>
+              <p>Últimas conversas com movimento</p>
+            </div>
+          </header>
+          <div class="recent" id="recentChats"></div>
+        </section>
+      </section>
+
+      <section class="tab-panel" id="panel-chats">
+        <div class="chats-layout">
+          <aside class="panel chat-list-panel">
+            <div class="panel-toolbar">
+              <input id="chatSearch" class="search" type="search" placeholder="Buscar nome, número ou mensagem" autocomplete="off">
+            </div>
+            <div class="chat-list" id="chatList"></div>
+          </aside>
+          <section class="panel chat-panel">
+            <div class="chat-header" id="chatHeader">
+              <div class="empty">Selecione uma conversa para ver o histórico.</div>
+            </div>
+            <div class="chat-body" id="chatBody"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="panel-leads">
+        <section class="panel">
+          <header class="panel-head">
+            <div>
+              <h2>Leads e encaminhamentos</h2>
+              <p>Links enviados e casos para análise manual</p>
+            </div>
+          </header>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Quando</th>
+                  <th>Contato</th>
+                  <th>Perfil</th>
+                  <th>Tipo</th>
+                  <th>Resumo</th>
+                </tr>
+              </thead>
+              <tbody id="leadsBody"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="leadsEmpty">Nenhum lead registrado ainda.</div>
+        </section>
+      </section>
+
+      <section class="tab-panel" id="panel-events">
+        <section class="panel">
+          <header class="panel-head">
+            <div>
+              <h2>Eventos do sistema</h2>
+              <p>Sessão, qualificações, erros e ações recentes</p>
+            </div>
+          </header>
+          <div class="events" id="eventsList"></div>
+          <div class="empty" id="eventsEmpty">Nenhum evento registrado ainda.</div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Atualizado <span id="updatedAt">—</span></span>
+      <span id="footerMeta"></span>
+    </footer>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

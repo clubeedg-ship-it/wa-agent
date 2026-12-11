@@ -1,0 +1,36 @@
+services:
+  agent:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATA_DIR: /app/data
+      EVENT_FILE: /app/config/event.md
+      WAHA_BASE_URL: http://waha:3000
+      WAHA_DASHBOARD_URL: http://127.0.0.1:${WAHA_DASHBOARD_PORT:-43127}/dashboard
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - agent-data:/app/data
+    depends_on:
+      - waha
+
+  waha:
+    image: ${WAHA_IMAGE:-devlikeapro/waha}
+    restart: unless-stopped
+    environment:
+      WAHA_API_KEY: ${WAHA_API_KEY}
+      WAHA_API_KEY_PLAIN: ${WAHA_API_KEY_PLAIN}
+      WAHA_DASHBOARD_USERNAME: ${WAHA_DASHBOARD_USERNAME}
+      WAHA_DASHBOARD_PASSWORD: ${WAHA_DASHBOARD_PASSWORD}
+      WHATSAPP_SWAGGER_USERNAME: ${WHATSAPP_SWAGGER_USERNAME}
+      WHATSAPP_SWAGGER_PASSWORD: ${WHATSAPP_SWAGGER_PASSWORD}
+    ports:
+      - "127.0.0.1:${WAHA_DASHBOARD_PORT:-43127}:3000"
+    volumes:
+      - waha-sessions:/app/.sessions
+
+volumes:
+  agent-data:
+  waha-sessions:
