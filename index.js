@@ -26,6 +26,8 @@ const STATIC_FILES = new Map([
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
   ['/favicon.svg', ['favicon.svg', 'image/svg+xml']],
+  ['/connect.html', ['connect.html', 'text/html; charset=utf-8']],
+  ['/connect.js', ['connect.js', 'text/javascript; charset=utf-8']],
 ])
 
 let wahaCache = { at: 0, session: null, error: null }
@@ -179,7 +181,7 @@ async function apiState() {
       owner: process.env.OWNER_NAME || '',
       model: process.env.LLM_MODEL || 'google/gemini-2.5-flash',
       session: waha.sessionName(),
-      wahaUrl: process.env.WAHA_DASHBOARD_URL || '',
+      wahaUrl: '/connect.html',
       bookingConfigured: Boolean(process.env.BOOKING_LINK),
     },
   }
@@ -265,6 +267,17 @@ async function handler(req, res) {
       return
     }
     sendJson(res, 200, await apiState())
+    return
+  }
+
+  if (pathname === '/api/qr') {
+    if (!requireAuth(req, res)) return
+    if (req.method !== 'GET') return sendJson(res, 405, { ok: false })
+    try {
+      sendJson(res, 200, { image: await waha.getQr() })
+    } catch (err) {
+      sendJson(res, 503, { error: String(err.message) })
+    }
     return
   }
 
