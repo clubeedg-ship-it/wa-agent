@@ -3,3 +3,4 @@ data/
 waha-sessions/
 .env
 .env.waha
+.update.lock

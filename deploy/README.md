@@ -1,5 +1,21 @@
 # One-command VPS deployment
 
+Update an existing installation with:
+
+```bash
+sudo wa-agent update
+```
+
+For installations created before this command existed, run once:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/clubeedg-ship-it/wa-agent/main/deploy/wa-agent | sudo bash
+```
+
+The update builds before restarting only the agent. WAHA stays running and data
+is preserved. The agent has a brief restart; this is not zero downtime.
+For a custom installation path, use `sudo env WA_AGENT_DIR=/your/path wa-agent update`.
+
 ## Conversation and abuse controls
 
 Users can write `consultoria` or `agendar` to start/resume qualification,

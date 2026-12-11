@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+case "${1:-update}" in
+  update) ;;
+  *) echo 'Usage: wa-agent update' >&2; exit 2 ;;
+esac
+
+if [ "$(id -u)" -ne 0 ]; then
+  echo 'Run: sudo wa-agent update' >&2
+  exit 1
+fi
+
+cd "${WA_AGENT_DIR:-/opt/wa-agent}"
+exec 9>.update.lock
+flock -n 9 || { echo 'An update is already running.' >&2; exit 1; }
+
+echo 'Downloading the latest version...'
+git pull --ff-only origin main
+install -m 755 deploy/wa-agent /usr/local/bin/wa-agent
+
+echo 'Building the update while the current agent keeps running...'
+docker compose build agent
+
+echo 'Switching to the new agent (brief restart)...'
+docker compose up -d --no-deps --wait --wait-timeout 90 agent
+echo 'Updated successfully. WhatsApp session and saved data preserved.'

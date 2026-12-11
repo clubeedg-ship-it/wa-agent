@@ -61,6 +61,7 @@ else
 fi
 
 cd "${INSTALL_DIR}"
+install -m 755 deploy/wa-agent /usr/local/bin/wa-agent
 
 if [ ! -f .env ]; then
   if [ ! -f .env.example ]; then
@@ -149,3 +150,4 @@ echo
 echo "Deployment complete. Dashboard port: ${PORT}"
 echo "SSH tunnel: ssh -N -T -o ExitOnForwardFailure=yes -o ForwardAgent=no -L 127.0.0.1:${PORT}:127.0.0.1:${PORT} user@your-vps"
 echo "Then open: http://127.0.0.1:${PORT}/dashboard"
+echo 'Future updates: sudo wa-agent update'
